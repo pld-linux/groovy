@@ -1,21 +1,14 @@
-#
-# Conditional build:
-%bcond_without	indy	# use libraries without invokedynamic support (compatible with JRE 1.5+)
-#
+%{?use_default_jdk:%use_default_jdk 11}
 Summary:	Dynamic language for the Java Platform
 Name:		groovy
-Version:	3.0.7
-Release:	2
+Version:	5.1.3
+Release:	1
 License:	Apache v2.0
 Group:		Development/Languages/Java
-Source0:	https://dl.bintray.com/groovy/maven/apache-%{name}-binary-%{version}.zip
-# Source0-md5:	018db07155adbbb610863cbfa62d5407
+Source0:	https://archive.apache.org/dist/groovy/%{version}/distribution/apache-%{name}-binary-%{version}.zip
+# Source0-md5:	7f2289506d47c1c302c6d9f498af151e
 URL:		http://groovy-lang.org/
-%if %{with indy}
-Requires:	jdk >= 1.7
-%else
-Requires:	jdk >= 1.5
-%endif
+Requires:	jre >= 11
 BuildArch:	noarch
 BuildRoot:	%{tmpdir}/%{name}-%{version}-root-%(id -u -n)
 
@@ -45,14 +38,6 @@ done
 install -d $RPM_BUILD_ROOT
 cp -a bin conf lib $RPM_BUILD_ROOT%{_datadir}/%{name}
 
-%if %{with indy}
-for f in indy/*-indy.jar; do
-	targetname=$(basename $f -indy.jar).jar
-	%{__cp} -p $f \
-		$RPM_BUILD_ROOT%{_datadir}/%{name}/lib/$targetname
-done
-%endif
-
 rm $RPM_BUILD_ROOT%{_datadir}/%{name}/bin/*.bat
 
 %clean
@@ -78,5 +63,7 @@ rm -rf $RPM_BUILD_ROOT
 %attr(755,root,root) %{_datadir}/%{name}/bin/groovysh
 %attr(755,root,root) %{_datadir}/%{name}/bin/java2groovy
 %attr(755,root,root) %{_datadir}/%{name}/bin/startGroovy
+%{_datadir}/%{name}/bin/*_completion
+%{_datadir}/%{name}/bin/groovy.ico
 %{_datadir}/%{name}/conf
 %{_datadir}/%{name}/lib
